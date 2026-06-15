@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero PPE - Fomento a la Lectura</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f5f7;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #172b4d;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #5e6c84;
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos del Formulario */
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #5e6c84;
+        }
+        .form-group input, .form-group select {
+            padding: 8px;
+            border: 2px solid #dfe1e6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #0052cc;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0047b3;
+        }
+
+        /* Estilos del Tablero Kanban */
+        .board {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            min-height: 500px;
+        }
+        .column {
+            background-color: #ebecf0;
+            min-width: 280px;
+            flex: 1;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .column h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #172b4d;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dfe1e6;
+        }
+        .cards-container {
+            flex-grow: 1;
+            min-height: 50px;
+        }
+
+        /* Estilos de la Tarjeta (Video) */
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(9,30,66,0.25);
+            cursor: grab;
+            position: relative;
+        }
+        .card:active {
+            cursor: grabbing;
+        }
+        .card h4 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            color: #172b4d;
+        }
+        .card p {
+            margin: 4px 0;
+            font-size: 12px;
+            color: #5e6c84;
+        }
+        .badge {
+            display: inline-block;
+            background: #e3fcef;
+            color: #006644;
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            color: #ff5630;
+            border: none;
+            padding: 0;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .delete-btn:hover {
+            color: #de350b;
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Control de Producción Audiovisual</h1>
+    <p class="subtitle">Programa de Participación Estudiantil </p>
+
+    <div class="form-container">
+        <div class="form-group">
+            <label>Título / Idea del Short</label>
+            <input type="text" id="titulo" placeholder="Ej: 3 libros de ficción..." required>
+        </div>
+        <div class="form-group">
+            <label>Departamento</label>
+            <select id="departamento">
+                <option value="Rompehielos(Ficción y Hábito)">1. Rompehielos</option>
+                <option value="Lecciones(Habilidades)">2. Lecciones de Vida</option>
+                <option value="Estrategias(Técnicas)">3. Estrategias</option>
+                <option value="Curiosidades(Cultura)">4. Curiosidades</option>
+                <option value="Retos(Interactivos)">5. Retos / Comunidad</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Estudiantes a cargo</label>
+            <input type="text" id="estudiantes" placeholder="Ej: Juan Pérez y Ana Gómez">
+        </div>
+        <div class="form-group">
+            <label>Fecha </label>
+            <input type="date" id="fechaGuion">
+        </div>
+        <button onclick="agregarTarjeta()">+ Crear Proyecto</button>
+    </div>
+
+    <div class="board">
+        <div class="column" ondrop="drop(event)" ondragover="allowDrop(event)" id="col-idea">
+            <h3>💡 1. Idea / Investigación</h3>
+            <div class="cards-container"></div>
+        </div>
+        
+        <div class="column" ondrop="drop(event)" ondragover="allowDrop(event)" id="col-guion">
+            <h3>📝 2. Guion en Revisión</h3>
+            <div class="cards-container"></div>
+        </div>
+
+        <div class="column" ondrop="drop(event)" ondragover="allowDrop(event)" id="col-grabacion">
+            <h3>🎥 3. En Grabación / Edición</h3>
+            <div class="cards-container"></div>
+        </div>
+
+        <div class="column" ondrop="drop(event)" ondragover="allowDrop(event)" id="col-entregado">
+            <h3>✅ 4. Video Entregado</h3>
+            <div class="cards-container"></div>
+        </div>
+
+        <div class="column" ondrop="drop(event)" ondragover="allowDrop(event)" id="col-publicado">
+            <h3>🚀 5. Publicado</h3>
+            <div class="cards-container"></div>
+        </div>
+    </div>
+
+    <script>
+        let contadorTarjetas = 0;
+
+        // Función para permitir que se suelten elementos en las columnas
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        // Función que se activa al empezar a arrastrar una tarjeta
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        // Función que maneja el momento en que se suelta la tarjeta
+        function drop(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            var tarjeta = document.getElementById(data);
+            
+            // Asegurarse de que la tarjeta se suelte dentro del contenedor de tarjetas de la columna
+            if (ev.target.classList.contains('cards-container')) {
+                ev.target.appendChild(tarjeta);
+            } else if (ev.target.classList.contains('column')) {
+                ev.target.querySelector('.cards-container').appendChild(tarjeta);
+            } else if (ev.target.closest('.card')) {
+                // Si se suelta sobre otra tarjeta, ponerla en la misma columna
+                ev.target.closest('.cards-container').appendChild(tarjeta);
+            }
+        }
+
+        // Función para eliminar una tarjeta
+        function eliminarTarjeta(id) {
+            if(confirm("¿Seguro que deseas eliminar este proyecto?")) {
+                document.getElementById(id).remove();
+            }
+        }
+
+        // Función para capturar los datos del formulario y crear una tarjeta nueva
+        function agregarTarjeta() {
+            const titulo = document.getElementById('titulo').value;
+            const departamento = document.getElementById('departamento').value;
+            const estudiantes = document.getElementById('estudiantes').value;
+            const fechaGuion = document.getElementById('fechaGuion').value;
+
+            if (!titulo) {
+                alert("Por favor, ingresa al menos el título o idea del short.");
+                return;
+            }
+
+            contadorTarjetas++;
+            const idTarjeta = "tarjeta-" + contadorTarjetas;
+
+            // Crear el elemento HTML de la tarjeta
+            const tarjetaDiv = document.createElement('div');
+            tarjetaDiv.className = 'card';
+            tarjetaDiv.draggable = true;
+            tarjetaDiv.id = idTarjeta;
+            tarjetaDiv.ondragstart = drag;
+
+            tarjetaDiv.innerHTML = `
+                <button class="delete-btn" onclick="eliminarTarjeta('${idTarjeta}')">&times;</button>
+                <span class="badge">${departamento}</span>
+                <h4>${titulo}</h4>
+                <p><strong>Responsables:</strong> ${estudiantes || 'Por definir'}</p>
+                <p><strong>Guion para:</strong> ${fechaGuion || 'Sin fecha'}</p>
+            `;
+
+            // Agregar la tarjeta a la primera columna (Idea)
+            document.querySelector('#col-idea .cards-container').appendChild(tarjetaDiv);
+
+            // Limpiar el formulario
+            document.getElementById('titulo').value = '';
+            document.getElementById('estudiantes').value = '';
+            document.getElementById('fechaGuion').value = '';
+        }
+    </script>
+</body>
+</html>
